@@ -1,5 +1,6 @@
 <template>
   <CardBrowser
+    class="catalogue"
     v-model:filters="filters"
     v-model:sort="sort"
     v-model:page="page"
@@ -15,11 +16,21 @@
     :rarity-options="rarityOptions"
     :pending="loading"
     :error="error"
-  />
+  >
+    <template v-if="unauthorized" #error-action>
+      <router-link
+        class="catalogue__login"
+        :to="{ name: 'login', query: { redirect: route.fullPath } }"
+      >
+        Se connecter
+      </router-link>
+    </template>
+  </CardBrowser>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { getCardTypes } from '@/api/cardTypes'
 import { getCategories } from '@/api/categories'
 import CardBrowser, { type GroupFilter } from '@/components/collection/CardBrowser.vue'
@@ -27,8 +38,9 @@ import type { SelectOption } from '@/components/ui/FilterSelect.vue'
 import { useApi } from '@/composables/useApi'
 import { useCardsPage } from '@/composables/useCardsPage'
 
+const route = useRoute()
 const pageSize = ref(12)
-const { filters, sort, page, cards, total, pageCount, loading, error, rarities } =
+const { filters, sort, page, cards, total, pageCount, loading, error, unauthorized, rarities } =
   useCardsPage(pageSize)
 
 const collator = new Intl.Collator('fr', { sensitivity: 'base' })
@@ -59,3 +71,15 @@ const rarityOptions = computed(() =>
   rarities.value.map(({ id, name }): SelectOption => ({ value: id, label: name })),
 )
 </script>
+
+<style scoped lang="scss">
+.catalogue {
+  &__login {
+    margin-left: 4px;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+  }
+}
+</style>

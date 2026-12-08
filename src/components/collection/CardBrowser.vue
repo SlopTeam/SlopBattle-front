@@ -44,7 +44,11 @@
         <p>Explorez les cartes en images.</p>
       </header>
 
-      <BaseAlert v-if="error" class="panel__error" :message="error" />
+      <BaseAlert v-if="error" class="panel__error">
+        {{ error }}
+        <!-- Optional action after the message, e.g. a login link -->
+        <slot name="error-action" />
+      </BaseAlert>
       <!-- Always rendered, even empty, so that its columns can be measured before the first page -->
       <ul
         ref="grid"

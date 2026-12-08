@@ -156,17 +156,19 @@ describe('useCardsPage', () => {
 
   it('shows a French message when the user is not logged in', async () => {
     getCardsPage.mockRejectedValue(new ApiError('Unauthorized', { status: 401 }))
-    const { cards, error } = useCardsPage(12)
+    const { cards, error, unauthorized } = useCardsPage(12)
     await settle()
     expect(error.value).toBe('Connectez-vous pour voir les cartes.')
+    expect(unauthorized.value).toBe(true)
     expect(cards.value).toEqual([])
   })
 
   it('shows the generic message for any other error', async () => {
     getCardsPage.mockRejectedValue(new Error('boom'))
-    const { error } = useCardsPage(12)
+    const { error, unauthorized } = useCardsPage(12)
     await settle()
     expect(error.value).toBe('Une erreur est survenue, réessayez.')
+    expect(unauthorized.value).toBe(false)
   })
 
   it('aborts the previous request and ignores its result', async () => {

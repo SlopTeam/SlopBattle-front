@@ -405,7 +405,7 @@ Details and the full token list are in [docs/agents/ui.md](docs/agents/ui.md).
 | `home`            | `/`                   | —              | `HomeView`                                  |
 | `catalogue`       | `/catalogue`          | — (public)     | `collection/CatalogueView`                  |
 | `collection_list` | `/profile/collection` | `requiresAuth` | `collection/CollectionView` (Ma collection) |
-| `booster_list`    | `/boosters`           | —              | `game/BoosterListView` (placeholder)        |
+| `booster_list`    | `/boosters`           | `requiresAuth` | `game/BoosterListView` (placeholder)        |
 | `login`           | `/login`              | `guestOnly`    | `auth/LoginView`                            |
 | `register`        | `/register`           | `guestOnly`    | `auth/RegisterView`                         |
 | `auth_callback`   | `/auth/callback`      | —              | `auth/AuthCallbackView` (Google return)     |

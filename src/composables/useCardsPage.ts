@@ -35,10 +35,8 @@ function toFilter(filters: CardFilters): CardsFilter {
   }
 }
 
-function toMessage(error: unknown): string {
+function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.isUnauthorized
-    ? 'Connectez-vous pour voir les cartes.'
-    : 'Une erreur est survenue, réessayez.'
 }
 
 /**
@@ -57,6 +55,8 @@ export function useCardsPage(pageSize: MaybeRefOrGetter<number> = 12) {
   const pageCount = ref(1)
   const loading = ref(false)
   const error = ref('')
+  /** The back refused the request because the visitor is not logged in */
+  const unauthorized = ref(false)
   /** Back rarities, the most common first; empty until loaded or when their request fails */
   const rarities = shallowRef<ApiRarity[]>([])
   let raritiesRequest: Promise<void> | undefined
@@ -86,6 +86,7 @@ export function useCardsPage(pageSize: MaybeRefOrGetter<number> = 12) {
     controller = current
     loading.value = true
     error.value = ''
+    unauthorized.value = false
     try {
       const [result] = await Promise.all([
         getCardsPage(
@@ -111,7 +112,10 @@ export function useCardsPage(pageSize: MaybeRefOrGetter<number> = 12) {
       cards.value = []
       total.value = 0
       pageCount.value = 1
-      error.value = toMessage(caught)
+      unauthorized.value = isUnauthorized(caught)
+      error.value = unauthorized.value
+        ? 'Connectez-vous pour voir les cartes.'
+        : 'Une erreur est survenue, réessayez.'
     } finally {
       if (controller === current) loading.value = false
     }
@@ -161,6 +165,7 @@ export function useCardsPage(pageSize: MaybeRefOrGetter<number> = 12) {
     pageCount,
     loading,
     error,
+    unauthorized,
     rarities,
     /** Loads the current page again, e.g. after an error */
     reload: load,
