@@ -10,6 +10,13 @@
 
     <nav class="actions" aria-label="Navigation principale">
       <BaseButton :to="{ name: 'catalogue' }" label="Catalogue" variant="secondary" size="sm" />
+      <!-- Shown logged out too: the router guard sends the visitor to login, then back here -->
+      <BaseButton
+        :to="{ name: 'collection_list' }"
+        label="Ma collection"
+        variant="secondary"
+        size="sm"
+      />
       <BaseButton
         :to="{ name: 'booster_list' }"
         label="Ouvrir un booster"

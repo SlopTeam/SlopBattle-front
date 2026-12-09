@@ -37,3 +37,25 @@ describe('router guard', () => {
     expect(router.currentRoute.value.query).toEqual({})
   })
 })
+
+describe('router guard, logged out', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.resetAllMocks()
+    setActivePinia(createPinia())
+  })
+
+  it.each(['/profile/collection', '/boosters', '/profile', '/settings'])(
+    'sends a visit to %s to login, keeping the target',
+    async (path) => {
+      await router.push(path)
+      expect(router.currentRoute.value.name).toBe('login')
+      expect(router.currentRoute.value.query).toEqual({ redirect: path })
+    },
+  )
+
+  it('lets a visitor open the public catalogue', async () => {
+    await router.push('/catalogue')
+    expect(router.currentRoute.value.name).toBe('catalogue')
+  })
+})

@@ -37,6 +37,7 @@ const router = createRouter({
       path: '/boosters',
       name: 'booster_list',
       component: () => import('@/views/game/BoosterListView.vue'),
+      meta: { requiresAuth: true },
     },
     // Auth
     {
