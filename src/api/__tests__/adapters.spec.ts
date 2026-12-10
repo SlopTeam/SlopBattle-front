@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toCard, toRarity } from '@/api/adapters'
+import { toBooster, toCard, toRarity } from '@/api/adapters'
+import type { ApiBooster } from '@/api/boosters'
 import type { Card as ApiCard } from '@/api/cards'
 import type { ApiRarity } from '@/api/rarities'
 
@@ -55,6 +56,39 @@ describe('toCard', () => {
       categories: ['Brainrot'],
       createdAt: '2026-11-18',
       illustration: 'https://cdn.example/12.png',
+    })
+  })
+})
+
+describe('toBooster', () => {
+  const apiBooster: ApiBooster = {
+    id: '3',
+    name: 'Brasier Ancestral',
+    type: 'Feu',
+    price: 250,
+    imageUrl: '/media/3.png',
+    numberOfCards: 5,
+    // Deliberately not in rarity order
+    rarities: [
+      { dropRate: 9, rarity: { id: '13', name: 'Chad', sortOrder: 4 } },
+      { dropRate: 62, rarity: { id: '10', name: 'Mid', sortOrder: 1 } },
+      { dropRate: 25, rarity: { id: '11', name: 'Based', sortOrder: 2 } },
+    ],
+  }
+
+  it('converts the API shape to the UI shape, with the rates from the most common rarity', () => {
+    expect(toBooster(apiBooster, rarities)).toEqual({
+      id: 3,
+      name: 'Brasier Ancestral',
+      type: 'Feu',
+      price: 250,
+      imageUrl: '/media/3.png',
+      numberOfCards: 5,
+      rates: [
+        { rarity: 'common', rate: 62 },
+        { rarity: 'uncommon', rate: 25 },
+        { rarity: 'epic', rate: 9 },
+      ],
     })
   })
 })
