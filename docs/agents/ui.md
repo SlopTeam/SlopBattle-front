@@ -24,10 +24,9 @@ in [docs/design-handoff/DESIGN_HANDOFF.md](../design-handoff/DESIGN_HANDOFF.md).
   | CardContent, TcgCard             | same names        |
   | Catalogue, Ma collection screens | `CardBrowser`     |
 
-- Still to build: CarouselArrow, BoosterPack and BoosterPurchase, and the "Ouvrir un booster" screen.
-  Following the naming rules, CarouselArrow is a generic atom (`components/ui/BaseCarouselArrow.vue`),
-  and the booster components go in `components/booster/`. The screen is the `booster_list`
-  placeholder (`views/game/BoosterListView.vue`).
+- Still to build: the booster opening animation and the card reveal (not designed). `BaseCarouselArrow`,
+  `BoosterPack`, `BoosterPurchase` and the "Ouvrir un booster" screen (`views/game/BoosterListView.vue`,
+  route `booster_list`) exist.
 - `DESIGN_HANDOFF.md` is in French and was written for Claude Code before `AGENTS.md`. Where they
   differ, `AGENTS.md` and this guide win:
 
@@ -156,6 +155,7 @@ There is **no margin reset** on headings, `p` or `ul`. Reset them in your compon
 | `FilterSelect` | `label`, `options: SelectOption[]` (`{ value, label }`), `placeholder?` + `v-model`                                                                                     | A native `<select>`. The value `''` means "no filter": add `{ value: '', label: 'Tous …' }` to allow a reset                                                                                      |
 | `RarityBadge`  | `rarity: Rarity`                                                                                                                                                        | Icon + `RARITY_LABELS[rarity]`, colors from the rarity variables                                                                                                                                  |
 | `RarityIcon`   | `rarity: Rarity`                                                                                                                                                        | 14×14, `aria-hidden`, color from `currentColor`                                                                                                                                                   |
+| `BaseCarouselArrow` | `direction: 'prev' \| 'next'`                                                                                                                                      | A real `<button>` with a French `aria-label`; `disabled` and `@click` fall through to it                                                                                                          |
 
 ### Feature components
 
@@ -166,6 +166,8 @@ There is **no margin reset** on headings, `p` or `ul`. Reset them in your compon
 | `CardBrowser`                        | `title`, `subtitle`, `cards: Card[]` (the **UI** Card, current page only), `total`, `pageCount`, `groupFilter`, `typeOptions`, `rarityOptions?` (defaults to the codes with `RARITY_LABELS`), `searchPlaceholder?`, `pending?`, `error?`; `v-model:filters`, `v-model:sort`, `v-model:page`, `v-model:page-size` (set by the browser: 3 full rows); optional `#error-action` slot, rendered inside the error alert after the message (phrasing content only, e.g. a link). Presentational: the catalogue feeds it with `useCardsPage` (back), the collection with `useCardFilters` (local) |
 | `AuthForm`                           | `title`, `subtitle`, `submitLabel`, `pending?`, `error?`. Emits `submit`. Slots: `default` (fields), `alternatives`, `footer`                                                                                                                                                                                                                                                                        |
 | `GoogleButton`                       | no props. Full-page navigation to the back's Google sign-in                                                                                                                                                                                                                                                                                                                                          |
+| `BoosterPack`                        | `name`, `info`, `image`, `size?: 'lg' \| 'sm'` (sm). One booster of the carousel; no color prop: the back has no booster color yet                                                                                                                                                                                                                                                                  |
+| `BoosterPurchase`                    | `price` (SlopCOIN), `disabled?`. Emits `buy`. The free booster block is not built (no back concept)                                                                                                                                                                                                                                                                                                  |
 | `HeaderComponent`, `FooterComponent` | layout. `App.vue` imports them as `Header` and `Footer`                                                                                                                                                                                                                                                                                                                                              |
 
 `TcgCard` departs from the handoff **on purpose**:

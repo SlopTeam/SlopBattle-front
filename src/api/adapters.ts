@@ -1,6 +1,8 @@
+import type { ApiBooster } from '@/api/boosters'
 import type { Card as ApiCard } from '@/api/cards'
 import type { ApiRarity } from '@/api/rarities'
 import { RARITIES, type Rarity } from '@/constants/rarity'
+import type { Booster } from '@/types/booster'
 import type { Card } from '@/types/card'
 
 // TODO(back): rarity contract (B2). Assumed: the n-th rarity of `rarities` (sorted by
@@ -26,5 +28,20 @@ export function toCard(card: ApiCard, rarities: readonly ApiRarity[]): Card {
     categories: card.categories.map((category) => category.name),
     createdAt: card.createdAt.slice(0, 10),
     illustration: card.imageUrl,
+  }
+}
+
+/** UI booster from an API booster; `rarities` is the list from `getRarities()` */
+export function toBooster(booster: ApiBooster, rarities: readonly ApiRarity[]): Booster {
+  return {
+    id: Number(booster.id),
+    name: booster.name,
+    type: booster.type,
+    price: booster.price,
+    imageUrl: booster.imageUrl,
+    numberOfCards: booster.numberOfCards,
+    rates: booster.rarities
+      .map(({ rarity, dropRate }) => ({ rarity: toRarity(rarity.id, rarities), rate: dropRate }))
+      .sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity)),
   }
 }

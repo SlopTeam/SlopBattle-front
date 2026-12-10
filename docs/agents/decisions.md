@@ -115,6 +115,7 @@ assumption in one place.
 | B6  | Populate `card` in the result of `addCardsInCollection` / `removeCardsFromCollection`                                                                                     | Select only `id` and `quantity`                                                   |
 | B7  | French validation messages, or stable error codes                                                                                                                         | English class-validator messages can reach the UI                                 |
 | B8  | A card "set" (édition): the UI filters and searches on it, the back has no such field                                                                                     | `toCard` leaves `set` empty; the catalogue filters by category instead            |
+| B9  | Boosters: a purchase mutation (debit SlopCOIN, add the cards), a free booster with a 24 h cooldown, a booster `description`, and a color or gradient per booster         | « Acheter le booster » is disabled, no free block, no description, a neutral pack |
 
 ## Unknowns: ask, don't guess
 

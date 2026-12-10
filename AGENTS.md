@@ -119,7 +119,9 @@ and build a collection. Planned later: quests, an economy (SlopCOIN) and battles
   - Wired to the back: auth (email/password, Google, choosing a pseudo).
   - The catalogue loads its cards page by page from the back (`cardsPage`, through `useCardsPage`).
   - The collection still renders **mock data** (`src/mocks/cards.ts`).
-  - Boosters, profile and settings pages are placeholders.
+  - The booster shop (`/boosters`) loads the boosters from the back (`availableBoosters`). Buying is
+    not available yet.
+  - Profile and settings pages are placeholders.
 
 ## Stack
 
@@ -405,7 +407,7 @@ Details and the full token list are in [docs/agents/ui.md](docs/agents/ui.md).
 | `home`            | `/`                   | —              | `HomeView`                                  |
 | `catalogue`       | `/catalogue`          | — (public)     | `collection/CatalogueView`                  |
 | `collection_list` | `/profile/collection` | `requiresAuth` | `collection/CollectionView` (Ma collection) |
-| `booster_list`    | `/boosters`           | `requiresAuth` | `game/BoosterListView` (placeholder)        |
+| `booster_list`    | `/boosters`           | `requiresAuth` | `game/BoosterListView` (« Ouvrir un booster ») |
 | `login`           | `/login`              | `guestOnly`    | `auth/LoginView`                            |
 | `register`        | `/register`           | `guestOnly`    | `auth/RegisterView`                         |
 | `auth_callback`   | `/auth/callback`      | —              | `auth/AuthCallbackView` (Google return)     |

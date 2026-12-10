@@ -59,6 +59,23 @@ export type UpdateMyProfileMutationVariables = Exact<{
 
 export type UpdateMyProfileMutation = { updateMyProfile: { id: number } }
 
+export type GetAvailableBoostersQueryVariables = Exact<{ [key: string]: never }>
+
+export type GetAvailableBoostersQuery = {
+  availableBoosters: Array<{
+    id: string
+    name: string
+    type: string
+    price: number
+    imageUrl: string
+    numberOfCards: number
+    rarities: Array<{
+      dropRate: number
+      rarity: { id: string; name: string; sortOrder: number | null }
+    }>
+  }>
+}
+
 export type GetCardTypesQueryVariables = Exact<{ [key: string]: never }>
 
 export type GetCardTypesQuery = { cardTypes: Array<{ id: string; name: string }> }
