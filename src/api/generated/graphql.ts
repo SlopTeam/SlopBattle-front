@@ -186,6 +186,27 @@ export type GetCategoriesQueryVariables = Exact<{ [key: string]: never }>
 
 export type GetCategoriesQuery = { categories: Array<{ id: string; name: string }> }
 
+export type GetMyCollectionQueryVariables = Exact<{ [key: string]: never }>
+
+export type GetMyCollectionQuery = {
+  myCardCollection: {
+    cards: Array<{
+      quantity: number
+      card: {
+        id: string
+        title: string
+        description: string | null
+        imageUrl: string
+        createdAt: string
+        updatedAt: string
+        rarity: { id: string; name: string; sortOrder: number | null }
+        categories: Array<{ id: string; name: string }>
+        types: Array<{ id: string; name: string }>
+      }
+    }>
+  }
+}
+
 export type GetRaritiesQueryVariables = Exact<{ [key: string]: never }>
 
 export type GetRaritiesQuery = {

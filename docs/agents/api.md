@@ -189,6 +189,7 @@ Rules:
 | `cards.ts`      | `getCards(filter?)`, `getCardsPage({ filter?, page, pageSize, sort }, options?)` → `{ items, total, page, pageCount }`, `getCard(id)`. Types `Card` (API shape, `CardFieldsFragment`), `CardsFilter`, `CardSort`.       |
 | `adapters.ts`   | `toCard(apiCard, rarities)`, `toBooster(apiBooster, rarities)`, `toRarity(rarityId, rarities)`. Rarity mapping: the n-th rarity of `getRarities()` = the n-th code `common`..`goat`, unknown = `common`; `set` stays empty (B8).                                            |
 | `boosters.ts`   | `getAvailableBoosters()`: the boosters a player can buy today (the back filters on `isActive` and the availability window). Type `ApiBooster`. `openBooster(boosterId)` → `{ seed, cards }` (API cards): the back debits the coins and adds the cards to the collection. Errors: `Not enough coins`, `This booster is not available`. `getMyBoosterPity()` → `[{ boosterId, packsOpened }]`, compared to the booster's `pityGoal` (a missing booster is at 0; at the goal, the next pack is maxed). |
+| `collection.ts` | `getMyCollection()` → `[{ quantity, card }]`, the card with `CardFields`. Type `ApiCollectionCard`. |
 | `categories.ts` | `getCategories()`. Type `Category` (`{ id: string; name: string }`).                                                                                                                                                    |
 | `rarities.ts`   | `getRarities()`, most common first. Type `ApiRarity` (`{ id: string; name: string; sortOrder: number \| null }`). |
 | `cardTypes.ts`  | `getCardTypes()`. Type `CardType` (`{ id: string; name: string }`).                                                                                                                                                     |
@@ -254,7 +255,7 @@ The schema is code-first and lives in memory: there is no `.graphql` file in the
 | `rarities`, `rarity(id: ID!)`                                  | `RarityEntity { id, name, sortOrder: Int, createdAt, updatedAt }`; `rarities` is sorted by `sortOrder` ascending                                                                          | JWT  |
 | `categories`, `category(id: ID!)`                              | `CategoryEntity { id, name, createdAt, updatedAt }`                                                                                                                                        | JWT  |
 | `cardTypes`, `cardType(id: ID!)`                               | `CardTypeEntity { id, name, createdAt, updatedAt }`                                                                                                                                        | JWT  |
-| `myCardCollection`                                             | `CardCollection { userId: ID!, cards: [CollectionCard { cardId: ID!, quantity: Float!, firstObtainedAt }] }`                                                                               | JWT  |
+| `myCardCollection`                                             | `CardCollection { userId: ID!, cards: [CollectionCard { cardId: ID!, quantity: Float!, firstObtainedAt, card: Card! }] }`                                                                               | JWT  |
 
 Field details:
 
@@ -264,7 +265,7 @@ Field details:
   field are OR-ed and the fields are AND-ed.
 - `imageUrl` is meant to be an absolute CDN link (the back's comment), but the back only checks that it
   is a string.
-- `myCardCollection` returns **no card details**. Join it with `getCards()` on the client.
+- `myCardCollection` returns each card with its details (`card`, SCRUM-102).
   `quantity` is typed `Float!`: display it as an integer.
 
 ### Mutations

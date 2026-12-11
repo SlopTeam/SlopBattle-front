@@ -13,4 +13,6 @@ export interface Card {
   /** ISO date (YYYY-MM-DD) */
   createdAt: string
   illustration: string
+  /** Copies owned, for a card of the collection */
+  quantity?: number
 }

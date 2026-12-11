@@ -40,7 +40,7 @@ variant. Don't rewrite it just for that.
 | Events                 | camelCase in `defineEmits`, kebab-case listeners; never callback props                                                                                | `onBuy` / `onFreeOpen` props in `DESIGN_HANDOFF.md`                                                                                                   |
 | BEM root block         | The kebab-case component name without `Base` and without `View`                                                                                       | `.card` (TcgCard), `.browser` (CardBrowser), `.auth` (AuthForm), `.search` (SearchInput), `.header` (HeaderComponent), `.callback` (AuthCallbackView) |
 | Self-closing           | Components with no slot content                                                                                                                       | `<router-view></router-view>` in `App.vue`                                                                                                            |
-| TODO format            | `TODO(<scope>): English text`                                                                                                                         | `TODO : …` (French HTML comments in 3 views, an English `//` comment in `src/mocks/cards.ts`), `ponytail:` in `useApi.ts`                             |
+| TODO format            | `TODO(<scope>): English text`                                                                                                                         | `TODO : …` (French HTML comments in 3 views), `ponytail:` in `useApi.ts`                             |
 | `catch` variable       | `error`                                                                                                                                               | `e`                                                                                                                                                   |
 | Vitest imports         | Alphabetical                                                                                                                                          | `{ describe, it, expect, vi }`                                                                                                                        |
 | Product name in the UI | "Slop Battle"                                                                                                                                         | "Slop battle", "SlopBattle"                                                                                                                           |
@@ -80,7 +80,6 @@ Don't be surprised by these. Don't fix them inside an unrelated change: fixing o
 - **Editor settings**:
   - `.vscode/` is not committed, so format-on-save is not shared;
   - run `npx prettier --check src/` yourself.
-- **Mocks**: Ma collection still renders `src/mocks/cards.ts` (B3). The catalogue loads from the back.
 - **Rarities**:
   - the rare and epic assets are swapped (icons, textures, frames);
   - `goat` has no design yet.
@@ -109,7 +108,6 @@ assumption in one place.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | B1  | Public reads: `cards`, `card`, `categories`, `category`, `cardTypes` and `cardType` without a JWT                                                                         | Logged-out visitors see « Connectez-vous pour voir les cartes. » on the catalogue |
 | B2  | A rarity contract: an entity or enum, with a stable mapping to `common…goat` (or the back's own codes)                                                                    | The front assumes `rarityId` 1–6 = `common`–`goat`                                |
-| B3  | `myCardCollection` should return the card details, or at least allow `card { … }`                                                                                         | Two calls plus a client-side join                                                 |
 | B4  | Google OAuth errors (consent refused, unverified e-mail, e-mail linked to another Google account) should redirect to `/auth/callback#error=<code>` instead of a JSON page | Users stay stuck on the back's error page                                         |
 | B5  | Guards on the admin mutations (`createCard`, `updateCard`, `removeCard`, and the same for Category and CardType)                                                          | Anyone with the URL can change the catalogue                                      |
 | B6  | Populate `card` in the result of `addCardsInCollection` / `removeCardsFromCollection`                                                                                     | Select only `id` and `quantity`                                                   |
@@ -122,7 +120,7 @@ assumption in one place.
 - Whether the assumed rarity mapping (`rarityId` 1–6 = `common`–`goat`, unknown → `common`) becomes the
   contract (B2), and whether `goat` stays (the handoff's « Rareté » table has 5 rarities).
 - Which category, if any, is a card's set (B8). Until then `toCard` leaves `set` empty.
-- How copy counts are shown in Ma collection: no Figma node shows them.
+- How copy counts are shown in Ma collection: no Figma node shows them (a `×n` badge for now).
 - Boosters: the free booster's cooldown. No back API exists yet.
 - The economy (SlopCOIN, `coins` on the profile): the rules are not specified.
 - Avatars: the back never fills `avatarUrl` today, and there is no placeholder image or alt text.

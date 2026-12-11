@@ -118,7 +118,8 @@ and build a collection. Planned later: quests, an economy (SlopCOIN) and battles
 - Current state:
   - Wired to the back: auth (email/password, Google, choosing a pseudo).
   - The catalogue loads its cards page by page from the back (`cardsPage`, through `useCardsPage`).
-  - The collection still renders **mock data** (`src/mocks/cards.ts`).
+  - Ma collection loads the player's cards from the back (`myCardCollection`, card details included)
+    and filters them locally with `useCardFilters`.
   - The booster shop (`/boosters`) loads the boosters from the back (`availableBoosters`) and buys one
     with `openBooster`: the cards drawn and the draw id (seed) show in `BoosterResult`, then the coins and
     the pity progress (`myBoosterPity`, shown under the rates) are reloaded.
@@ -251,7 +252,7 @@ src/
     client.ts             THE client: gql(), ApiError, apiUrl(), setUnauthorizedHandler()
     token.ts              JWT in localStorage ('slop-battle:access-token'), the only accessor
     generated/graphql.ts  types written by `npm run codegen` (committed, never edited)
-    auth.ts cards.ts categories.ts cardTypes.ts   one module per back-end resource
+    auth.ts cards.ts collection.ts boosters.ts …   one module per back-end resource
     adapters.ts           API shapes → UI types, pure functions
   assets/
     styles/               main.scss → _fonts, _tokens, _rarity, _base; abstracts/ = maps + mixins
@@ -265,7 +266,7 @@ src/
     layout/               HeaderComponent, FooterComponent
   composables/            useX.ts: useApi, useAuthRedirect, useCardFilters, useCardsPage, useGridColumns
   constants/              auth.ts (length rules), rarity.ts (RARITIES, RARITY_LABELS)
-  mocks/                  typed fake data until the back provides it (cards.ts today)
+  mocks/                  typed fake data until the back provides it (empty today)
   router/index.ts         routes, meta flags, global guard, session-expiry redirect
   stores/auth.ts          the only Pinia store
   types/                  UI/domain types: card.ts (UI Card), user.ts
@@ -542,7 +543,7 @@ Full reference, with the back's schema, errors and gaps: [docs/agents/api.md](do
     an unknown one falls back to `common`. It lives in `toRarity()` in `src/api/adapters.ts`, with
     `TODO(back): rarity contract (B2)`. Ask before changing it.
   - The catalogue's rarity filter lists the back's rarities (value = id, label = back `name`); the
-    collection (mocks) still lists the codes with `RARITY_LABELS`.
+    collection still lists the codes with `RARITY_LABELS` (it filters locally on the UI cards).
 - **Cards**: the UI `Card` (`@/types/card`) and the API `Card` (`@/api/cards`) differ:
 
   | UI `Card`                              | API `Card`                    | Adapter rule                      |
@@ -558,9 +559,9 @@ Full reference, with the back's schema, errors and gaps: [docs/agents/api.md](do
   | `createdAt` `YYYY-MM-DD`               | `createdAt` full timestamp    | `.slice(0, 10)`                   |
   | none                                   | `updatedAt` full timestamp    | dropped                           |
 
-  `toCard()` in `src/api/adapters.ts` applies these rules. The UI `Card` has no copy count. Adding one
-  changes `CardBrowser`'s props: ask how it is shown (no Figma node shows it) even when the request
-  asks for it.
+  `toCard()` in `src/api/adapters.ts` applies these rules. `quantity?` (the copy count) is set only
+  for a card of Ma collection; `CardBrowser` shows it as a `×n` badge when it is above 1 (no Figma node
+  shows it: placeholder design, SCRUM-104).
 
 - **Two catalogues** (product decision):
   - the public catalogue (`/catalogue`) shows all cards, without an account;
