@@ -16,9 +16,11 @@ describe('BoosterPurchase', () => {
     expect(wrapper.emitted('buy')).toHaveLength(1)
   })
 
-  it('disables the button and explains why when the purchase is not available', () => {
-    const wrapper = mount(BoosterPurchase, { props: { price: 250, disabled: true } })
+  it('disables the button and shows the note', () => {
+    const wrapper = mount(BoosterPurchase, {
+      props: { price: 250, disabled: true, note: 'Solde insuffisant' },
+    })
     expect(wrapper.get('button').attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain("L'achat sera bientôt disponible.")
+    expect(wrapper.text()).toContain('Solde insuffisant')
   })
 })

@@ -15,7 +15,7 @@ export type { CardSort }
 /** Card as returned by the back (Card entity of SlopBattle-back) */
 export type Card = CardFieldsFragment
 
-const CARD_FIELDS = /* GraphQL */ `
+export const CARD_FIELDS = /* GraphQL */ `
   fragment CardFields on Card {
     id
     title

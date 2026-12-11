@@ -69,11 +69,39 @@ export type GetAvailableBoostersQuery = {
     price: number
     imageUrl: string
     numberOfCards: number
+    pityGoal: number | null
     rarities: Array<{
       dropRate: number
       rarity: { id: string; name: string; sortOrder: number | null }
     }>
   }>
+}
+
+export type OpenBoosterMutationVariables = Exact<{
+  boosterId: string
+}>
+
+export type OpenBoosterMutation = {
+  openBooster: {
+    seed: string
+    cards: Array<{
+      id: string
+      title: string
+      description: string | null
+      imageUrl: string
+      createdAt: string
+      updatedAt: string
+      rarity: { id: string; name: string; sortOrder: number | null }
+      categories: Array<{ id: string; name: string }>
+      types: Array<{ id: string; name: string }>
+    }>
+  }
+}
+
+export type GetMyBoosterPityQueryVariables = Exact<{ [key: string]: never }>
+
+export type GetMyBoosterPityQuery = {
+  myBoosterPity: Array<{ boosterId: string; packsOpened: number }>
 }
 
 export type GetCardTypesQueryVariables = Exact<{ [key: string]: never }>

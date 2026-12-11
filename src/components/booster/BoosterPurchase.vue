@@ -8,7 +8,7 @@
       </p>
     </div>
     <BaseButton label="Acheter le booster" :disabled="disabled" @click="emit('buy')" />
-    <p v-if="disabled" class="booster-purchase__note">L'achat sera bientôt disponible.</p>
+    <p v-if="note" class="booster-purchase__note">{{ note }}</p>
   </div>
 </template>
 
@@ -19,6 +19,8 @@ defineProps<{
   /** In SlopCOIN */
   price: number
   disabled?: boolean
+  /** Shown under the button, e.g. why it is disabled */
+  note?: string
 }>()
 
 const emit = defineEmits<{ buy: [] }>()
