@@ -68,6 +68,7 @@ describe('toBooster', () => {
     price: 250,
     imageUrl: '/media/3.png',
     numberOfCards: 5,
+    pityGoal: 10,
     // Deliberately not in rarity order
     rarities: [
       { dropRate: 9, rarity: { id: '13', name: 'Chad', sortOrder: 4 } },
@@ -84,6 +85,7 @@ describe('toBooster', () => {
       price: 250,
       imageUrl: '/media/3.png',
       numberOfCards: 5,
+      pityGoal: 10,
       rates: [
         { rarity: 'common', rate: 62 },
         { rarity: 'uncommon', rate: 25 },

@@ -67,13 +67,19 @@
             :id="card.id"
             :created-at="card.createdAt"
           />
+          <span
+            v-if="card.quantity && card.quantity > 1"
+            class="panel__quantity"
+            :aria-label="`${card.quantity} exemplaires`"
+            >×{{ card.quantity }}</span
+          >
         </li>
       </ul>
       <p v-if="!cards.length && pending" class="panel__empty" role="status">
         Chargement des cartes…
       </p>
       <p v-else-if="!cards.length && !error" class="panel__empty">
-        Aucune carte ne correspond à votre recherche.
+        <slot name="empty">Aucune carte ne correspond à votre recherche.</slot>
       </p>
 
       <footer class="panel__pagination">
@@ -301,6 +307,10 @@ const sortOptions: (SelectOption & { value: CardSort })[] = [
       padding: 0;
     }
 
+    li {
+      position: relative;
+    }
+
     &--pending {
       opacity: 0.6;
     }
@@ -308,6 +318,18 @@ const sortOptions: (SelectOption & { value: CardSort })[] = [
 
   &__error {
     margin: 20px 20px 0;
+  }
+
+  &__quantity {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-gray-900);
+    color: var(--color-white);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
   }
 
   &__empty {

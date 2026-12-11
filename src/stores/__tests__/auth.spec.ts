@@ -124,6 +124,16 @@ describe('useAuthStore', () => {
     expect(auth.isAuthenticated).toBe(false)
   })
 
+  it('reloads the profile, e.g. the coins after a purchase', async () => {
+    vi.mocked(authApi.fetchMyProfile).mockResolvedValue({ ...profile, coins: 40 })
+
+    const auth = useAuthStore()
+    auth.user = profile
+    await auth.refreshProfile()
+
+    expect(auth.user?.coins).toBe(40)
+  })
+
   it('clears the session on logout', async () => {
     vi.mocked(authApi.login).mockResolvedValue('token-1')
     vi.mocked(authApi.fetchMyProfile).mockResolvedValue(profile)

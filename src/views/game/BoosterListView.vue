@@ -80,40 +80,67 @@
               <strong>{{ rate.rate }} %</strong>
             </li>
           </ul>
+          <p v-if="pityText" class="booster-list__pity">{{ pityText }}</p>
         </div>
-        <!-- TODO(back): no purchase mutation yet, see the « À demander au back » of SCRUM-38 -->
-        <BoosterPurchase class="booster-list__purchase" :price="selected.price" disabled />
+        <div class="booster-list__purchase">
+          <BoosterPurchase
+            :price="selected.price"
+            :disabled="buying || tooPoor"
+            :note="purchaseNote"
+            @buy="buy"
+          />
+          <BaseAlert v-if="buyError" :message="buyError" />
+        </div>
       </div>
     </template>
+
+    <BoosterResult
+      :cards="obtained?.cards ?? null"
+      :seed="obtained?.seed"
+      @close="obtained = null"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { toBooster } from '@/api/adapters'
-import { getAvailableBoosters } from '@/api/boosters'
+import { toBooster, toCard } from '@/api/adapters'
+import { getAvailableBoosters, getMyBoosterPity, openBooster } from '@/api/boosters'
 import { ApiError } from '@/api/client'
-import { getRarities } from '@/api/rarities'
+import { getRarities, type ApiRarity } from '@/api/rarities'
 import BoosterPack from '@/components/booster/BoosterPack.vue'
 import BoosterPurchase from '@/components/booster/BoosterPurchase.vue'
+import BoosterResult from '@/components/booster/BoosterResult.vue'
 import BaseAlert from '@/components/ui/BaseAlert.vue'
 import BaseCarouselArrow from '@/components/ui/BaseCarouselArrow.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import RarityIcon from '@/components/ui/RarityIcon.vue'
 import { useApi } from '@/composables/useApi'
 import { RARITY_LABELS } from '@/constants/rarity'
+import { useAuthStore } from '@/stores/auth'
 import type { Booster } from '@/types/booster'
+import type { Card } from '@/types/card'
 
 /** Boosters shown on each side of the selected one */
 const NEIGHBORS = 2
 
+/** Back messages of a refused purchase, in French */
+const BUY_ERRORS: Record<string, string> = {
+  'Not enough coins': "Vous n'avez pas assez de SlopCOIN pour ce booster.",
+  'This booster is not available': "Ce booster n'est plus disponible.",
+}
+
+// Kept for the cards of an opened booster
+let rarities: ApiRarity[] = []
+
 async function loadBoosters(): Promise<Booster[]> {
   try {
-    const [boosters, rarities] = await Promise.all([
+    const [boosters, loaded] = await Promise.all([
       getAvailableBoosters(),
       // Without rarities the rates still show, in the plainest style
       getRarities().catch(() => []),
     ])
+    rarities = loaded
     return boosters.map((booster) => toBooster(booster, rarities))
   } catch (error) {
     throw new Error(
@@ -140,6 +167,54 @@ const visibleBoosters = computed(() =>
 watch(boosters, (list) => {
   selectedIndex.value = Math.min(selectedIndex.value, Math.max(list.length - 1, 0))
 })
+
+const auth = useAuthStore()
+const buying = ref(false)
+const buyError = ref('')
+const obtained = ref<{ seed: string; cards: Card[] } | null>(null)
+
+// Without it the shop still works: the progress just doesn't show
+const pity = useApi(() => getMyBoosterPity().catch(() => []))
+const pityText = computed(() => {
+  const goal = selected.value?.pityGoal
+  if (!selected.value || !goal) return ''
+  const id = String(selected.value.id)
+  const opened = pity.data.value?.find((row) => row.boosterId === id)?.packsOpened ?? 0
+  if (opened >= goal) return 'Votre prochain booster est maxé.'
+  return `Booster maxé tous les ${goal} boosters : ${opened} / ${goal} ouverts.`
+})
+
+const coins = computed(() => auth.user?.coins ?? 0)
+const tooPoor = computed(() => !!selected.value && coins.value < selected.value.price)
+const purchaseNote = computed(() =>
+  tooPoor.value ? `Solde insuffisant : vous avez ${coins.value} SlopCOIN.` : undefined,
+)
+
+// The selected booster changed: an error about the previous one no longer applies
+watch(selected, () => {
+  buyError.value = ''
+})
+
+async function buy() {
+  if (!selected.value || buying.value) return
+  buying.value = true
+  buyError.value = ''
+  try {
+    const draw = await openBooster(String(selected.value.id))
+    obtained.value = { seed: draw.seed, cards: draw.cards.map((card) => toCard(card, rarities)) }
+    // The coins were debited and the pity moved; a failed reload only leaves old values on screen
+    await Promise.all([auth.refreshProfile().catch(() => {}), pity.reload()])
+  } catch (error) {
+    // A GraphQL error has a code and an English message; a network error is already in French
+    buyError.value =
+      error instanceof ApiError
+        ? (BUY_ERRORS[error.message] ??
+          (error.code ? 'Une erreur est survenue, réessayez.' : error.message))
+        : 'Une erreur est survenue, réessayez.'
+  } finally {
+    buying.value = false
+  }
+}
 
 function select(index: number) {
   selectedIndex.value = Math.min(Math.max(index, 0), boosters.value.length - 1)
@@ -306,6 +381,17 @@ function formatCount(count: number): string {
     @include small-screen {
       grid-template-columns: 1fr;
     }
+  }
+
+  &__pity {
+    color: var(--color-gray-500);
+    font-size: 13px;
+  }
+
+  &__purchase {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   &__info,
