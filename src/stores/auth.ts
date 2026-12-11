@@ -133,5 +133,7 @@ export const useAuthStore = defineStore('auth', () => {
     setUsername,
     init,
     logout,
+    /** Reloads the profile, e.g. the coins after a purchase */
+    refreshProfile: () => loadProfile(),
   }
 })

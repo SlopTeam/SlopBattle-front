@@ -119,8 +119,9 @@ and build a collection. Planned later: quests, an economy (SlopCOIN) and battles
   - Wired to the back: auth (email/password, Google, choosing a pseudo).
   - The catalogue loads its cards page by page from the back (`cardsPage`, through `useCardsPage`).
   - The collection still renders **mock data** (`src/mocks/cards.ts`).
-  - The booster shop (`/boosters`) loads the boosters from the back (`availableBoosters`). Buying is
-    not available yet.
+  - The booster shop (`/boosters`) loads the boosters from the back (`availableBoosters`) and buys one
+    with `openBooster`: the cards drawn and the draw id (seed) show in `BoosterResult`, then the coins and
+    the pity progress (`myBoosterPity`, shown under the rates) are reloaded.
   - Profile and settings pages are placeholders.
 
 ## Stack

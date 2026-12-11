@@ -115,7 +115,7 @@ assumption in one place.
 | B6  | Populate `card` in the result of `addCardsInCollection` / `removeCardsFromCollection`                                                                                     | Select only `id` and `quantity`                                                   |
 | B7  | French validation messages, or stable error codes                                                                                                                         | English class-validator messages can reach the UI                                 |
 | B8  | A card "set" (édition): the UI filters and searches on it, the back has no such field                                                                                     | `toCard` leaves `set` empty; the catalogue filters by category instead            |
-| B9  | Boosters: a purchase mutation (debit SlopCOIN, add the cards), a free booster with a 24 h cooldown, a booster `description`, and a color or gradient per booster         | « Acheter le booster » is disabled, no free block, no description, a neutral pack |
+| B9  | Boosters: a free booster with a 24 h cooldown, a booster `description`, and a color or gradient per booster (the purchase is `openBooster`)                              | No free block, no description, a neutral pack                                     |
 
 ## Unknowns: ask, don't guess
 
@@ -123,7 +123,7 @@ assumption in one place.
   contract (B2), and whether `goat` stays (the handoff's « Rareté » table has 5 rarities).
 - Which category, if any, is a card's set (B8). Until then `toCard` leaves `set` empty.
 - How copy counts are shown in Ma collection: no Figma node shows them.
-- Boosters: how buying works, prices, the free booster's cooldown. No back API exists yet.
+- Boosters: the free booster's cooldown. No back API exists yet.
 - The economy (SlopCOIN, `coins` on the profile): the rules are not specified.
 - Avatars: the back never fills `avatarUrl` today, and there is no placeholder image or alt text.
 - A card with an empty or broken `imageUrl`.

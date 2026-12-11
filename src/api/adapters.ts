@@ -40,6 +40,7 @@ export function toBooster(booster: ApiBooster, rarities: readonly ApiRarity[]): 
     price: booster.price,
     imageUrl: booster.imageUrl,
     numberOfCards: booster.numberOfCards,
+    pityGoal: booster.pityGoal ?? null,
     rates: booster.rarities
       .map(({ rarity, dropRate }) => ({ rarity: toRarity(rarity.id, rarities), rate: dropRate }))
       .sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity)),
